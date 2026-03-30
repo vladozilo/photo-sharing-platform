@@ -73,13 +73,22 @@ config :phoenix_api, PhoenixApiWeb.Plugs.RateLimit,
 
 ## Testy
 
-### SymfonyApp (25 testów, 45 asercji)
+### SymfonyApp (47 testów, 82 asercji)
 
-- **Unit** (9) — `PhoenixApiClientTest` (mock HTTP: success, 401, 500, connection error, empty), `PhotoImportServiceTest` (mock API client: tworzenie zdjęć, poprawność danych, brak tokenu, propagacja wyjątku)
-- **Integration** (9) — `PhotoRepositoryTest` — filtrowanie po lokalizacji, kamerze, opisie, użytkowniku, zakresie dat, filtrach łączonych, brak wyników, null filter
-- **Functional** (6) — `HomeControllerTest` — strona główna, filtry w query params, zachowanie wartości formularza, filtrowanie po dacie
+- **Unit** (17) 
+  - `TokenAuthenticatorTest` (supports, invalid/expired token, wrong username, success/failure responses)
+  - `PhoenixApiClientTest` (mock HTTP: success, 401, 500, connection error, empty)
+  - `PhotoImportServiceTest` (mock interfejsu: tworzenie zdjęć, poprawność danych, brak tokenu, propagacja wyjątku)
+- **Integration** (11)
+  - `PhotoRepositoryTest` (filtrowanie: lokalizacja, kamera, opis, użytkownik, zakres dat, filtrach łączonych, brak wyników)
+  - `LikeServiceTest` (inkrementacja licznika, atomowość operacji)
+- **Functional** (19)
+  - `AuthControllerTest` (logowanie z poprawnym/błędnym tokenem, wylogowanie)
+  - `HomeControllerTest` (strona główna, filtry, zachowanie wartości, filtrowanie po dacie)
+  - `PhotoControllerTest` (like z CSRF, bez autoryzacji, inkrementacja licznika)
+  - `ProfileControllerTest` (profil, zapis/usunięcie tokenu Phoenix, ukrycie przycisku importu)
 
-Użyte techniki: `MockHttpClient` (Symfony), `createMock` (PHPUnit), `KernelTestCase` z rzeczywistą bazą danych, `WebTestCase` z crawlerem.
+Użyte techniki: `MockHttpClient` (Symfony), `createMock` (PHPUnit), `KernelTestCase` z rzeczywistą bazą danych, `WebTestCase` z crawlerem i formularzami.
 
 ### PhoenixApi (13 testów)
 
