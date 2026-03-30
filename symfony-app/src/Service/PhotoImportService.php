@@ -6,20 +6,20 @@ namespace App\Service;
 
 use App\Entity\Photo;
 use App\Entity\User;
-use App\Exception\PhoenixApiException;
+use App\Exception\PhotoProviderException;
 use Doctrine\ORM\EntityManagerInterface;
 
 readonly class PhotoImportService
 {
     public function __construct(
-        private PhoenixApiClientInterface $phoenixApiClient,
+        private PhotoProviderInterface $photoProvider,
         private EntityManagerInterface $entityManager,
     ) {}
 
     /**
      * @return int number of imported photos
      *
-     * @throws PhoenixApiException
+     * @throws PhotoProviderException
      */
     public function importForUser(User $user): int
     {
@@ -29,20 +29,18 @@ readonly class PhotoImportService
             throw new \InvalidArgumentException('User has no Phoenix API token configured.');
         }
 
-        $response = $this->phoenixApiClient->fetchPhotos($token);
+        $importedPhotos = $this->photoProvider->fetchPhotos($token);
 
-        $count = 0;
-        foreach ($response->photos as $phoenixPhoto) {
+        foreach ($importedPhotos as $importedPhoto) {
             $photo = new Photo();
-            $photo->setImageUrl($phoenixPhoto->photoUrl)
+            $photo->setImageUrl($importedPhoto->imageUrl)
                 ->setUser($user);
 
             $this->entityManager->persist($photo);
-            $count++;
         }
 
         $this->entityManager->flush();
 
-        return $count;
+        return count($importedPhotos);
     }
 }

@@ -4,12 +4,11 @@ declare(strict_types=1);
 
 namespace App\Tests\Unit\Service;
 
-use App\Dto\PhoenixPhotoDto;
-use App\Dto\PhoenixPhotosResponseDto;
+use App\Dto\ImportedPhotoDto;
 use App\Entity\Photo;
 use App\Entity\User;
-use App\Exception\PhoenixApiException;
-use App\Service\PhoenixApiClientInterface;
+use App\Exception\PhotoProviderException;
+use App\Service\PhotoProviderInterface;
 use App\Service\PhotoImportService;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\TestCase;
@@ -20,16 +19,14 @@ class PhotoImportServiceTest extends TestCase
     {
         $user = $this->createUser('test_user', 'valid-token');
 
-        $response = new PhoenixPhotosResponseDto([
-            new PhoenixPhotoDto(1, 'https://example.com/1.jpg'),
-            new PhoenixPhotoDto(2, 'https://example.com/2.jpg'),
-        ]);
-
-        $apiClient = $this->createMock(PhoenixApiClientInterface::class);
+        $apiClient = $this->createMock(PhotoProviderInterface::class);
         $apiClient->expects($this->once())
             ->method('fetchPhotos')
             ->with('valid-token')
-            ->willReturn($response);
+            ->willReturn([
+                new ImportedPhotoDto('https://example.com/1.jpg'),
+                new ImportedPhotoDto('https://example.com/2.jpg'),
+            ]);
 
         $em = $this->createMock(EntityManagerInterface::class);
         $em->expects($this->exactly(2))
@@ -48,9 +45,8 @@ class PhotoImportServiceTest extends TestCase
     {
         $user = $this->createUser('test_user', 'valid-token');
 
-        $apiClient = $this->createMock(PhoenixApiClientInterface::class);
-        $apiClient->method('fetchPhotos')
-            ->willReturn(new PhoenixPhotosResponseDto([]));
+        $apiClient = $this->createMock(PhotoProviderInterface::class);
+        $apiClient->method('fetchPhotos')->willReturn([]);
 
         $em = $this->createMock(EntityManagerInterface::class);
         $em->expects($this->never())->method('persist');
@@ -65,12 +61,10 @@ class PhotoImportServiceTest extends TestCase
     {
         $user = $this->createUser('test_user', 'valid-token');
 
-        $response = new PhoenixPhotosResponseDto([
-            new PhoenixPhotoDto(1, 'https://example.com/photo.jpg'),
+        $apiClient = $this->createMock(PhotoProviderInterface::class);
+        $apiClient->method('fetchPhotos')->willReturn([
+            new ImportedPhotoDto('https://example.com/photo.jpg'),
         ]);
-
-        $apiClient = $this->createMock(PhoenixApiClientInterface::class);
-        $apiClient->method('fetchPhotos')->willReturn($response);
 
         $persistedPhotos = [];
         $em = $this->createMock(EntityManagerInterface::class);
@@ -93,7 +87,7 @@ class PhotoImportServiceTest extends TestCase
     {
         $user = $this->createUser('test_user', null);
 
-        $apiClient = $this->createMock(PhoenixApiClientInterface::class);
+        $apiClient = $this->createMock(PhotoProviderInterface::class);
         $apiClient->expects($this->never())->method('fetchPhotos');
 
         $em = $this->createMock(EntityManagerInterface::class);
@@ -109,15 +103,15 @@ class PhotoImportServiceTest extends TestCase
     {
         $user = $this->createUser('test_user', 'bad-token');
 
-        $apiClient = $this->createMock(PhoenixApiClientInterface::class);
+        $apiClient = $this->createMock(PhotoProviderInterface::class);
         $apiClient->method('fetchPhotos')
-            ->willThrowException(PhoenixApiException::invalidToken());
+            ->willThrowException(new PhotoProviderException('Invalid token'));
 
         $em = $this->createMock(EntityManagerInterface::class);
 
         $service = new PhotoImportService($apiClient, $em);
 
-        $this->expectException(PhoenixApiException::class);
+        $this->expectException(PhotoProviderException::class);
         $service->importForUser($user);
     }
 

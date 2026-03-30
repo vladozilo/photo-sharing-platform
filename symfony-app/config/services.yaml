@@ -14,4 +14,4 @@ services:
             - '../src/Entity/'
             - '../src/Enum/'
             - '../src/Exception/'
-    App\Service\PhoenixApiClientInterface: '@App\Service\PhoenixApiClient'
+    App\Service\PhotoProviderInterface: '@App\Service\PhoenixApiClient'

@@ -38,9 +38,9 @@ class PhoenixApiClientTest extends TestCase
         $client = new PhoenixApiClient($httpClient, $this->serializer);
         $result = $client->fetchPhotos('valid-token');
 
-        $this->assertCount(1, $result->photos);
-        $this->assertSame(1, $result->photos[0]->id);
-        $this->assertSame('https://example.com/1.jpg', $result->photos[0]->photoUrl);
+        $this->assertCount(1, $result);
+        $this->assertInstanceOf(\App\Dto\ImportedPhotoDto::class, $result[0]);
+        $this->assertSame('https://example.com/1.jpg', $result[0]->imageUrl);
     }
 
     public function testFetchPhotosThrowsOnInvalidToken(): void
@@ -99,6 +99,6 @@ class PhoenixApiClientTest extends TestCase
         $client = new PhoenixApiClient($httpClient, $this->serializer);
         $result = $client->fetchPhotos('valid-token');
 
-        $this->assertCount(0, $result->photos);
+        $this->assertCount(0, $result);
     }
 }

@@ -7,7 +7,7 @@ namespace App\Controller;
 use App\Dto\PhoenixTokenDto;
 use App\Entity\User;
 use App\Enum\UserRole;
-use App\Exception\PhoenixApiException;
+use App\Exception\PhotoProviderException;
 use App\Form\ImportPhotosType;
 use App\Form\PhoenixTokenType;
 use App\Service\PhotoImportService;
@@ -87,7 +87,7 @@ class ProfileController extends AbstractController
         try {
             $count = $this->photoImportService->importForUser($user);
             $this->addFlash('success', sprintf('Successfully imported %d photos.', $count));
-        } catch (PhoenixApiException|\InvalidArgumentException $e) {
+        } catch (PhotoProviderException|\InvalidArgumentException $e) {
             $this->addFlash('error', $e->getMessage());
         }
 

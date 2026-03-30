@@ -31,7 +31,7 @@
 
 ## Zadanie 2 — Import zdjęć z PhoenixApi
 
-- **PhoenixApiClient** (`src/Service/`) — scoped HTTP client skonfigurowany w `framework.yaml` z `base_uri` z env. Deserializacja przez Symfony Serializer do typowanych DTO.
+- **PhoenixApiClient** (`src/Service/`) — implementacja `PhotoProviderInterface`, scoped HTTP client skonfigurowany w `framework.yaml` z `base_uri` z env. Deserializacja przez Symfony Serializer do typowanych DTO. Interfejs generyczny umożliwia podmianę na innego dostawcę zdjęć.
 - **PhoenixApiException** (`src/Exception/`) — dedykowane wyjątki ze statycznymi fabrykami (`invalidToken()`, `unexpectedResponse()`, `connectionFailed()`).
 - **DTO** (`src/Dto/`) — `PhoenixPhotoDto` i `PhoenixPhotosResponseDto` jako readonly klasy. `#[SerializedName]` mapuje `photo_url` → `photoUrl`.
 - **PhotoImportService** (`src/Service/`) — orkiestruje pobranie zdjęć z API i zapisanie ich jako zdjęcia użytkownika.

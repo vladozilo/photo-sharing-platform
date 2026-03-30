@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Exception;
 
-class PhoenixApiException extends \RuntimeException
+class PhoenixApiException extends PhotoProviderException
 {
     public static function invalidToken(): self
     {
