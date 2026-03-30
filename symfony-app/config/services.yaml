@@ -1,3 +1,6 @@
+parameters:
+    auth_token_ttl: '24 hours'
+
 services:
     _defaults:
         autowire: true

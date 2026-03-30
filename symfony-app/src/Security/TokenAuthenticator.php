@@ -40,6 +40,10 @@ class TokenAuthenticator extends AbstractAuthenticator
             throw new CustomUserMessageAuthenticationException('Invalid credentials.');
         }
 
+        if ($authToken->isExpired()) {
+            throw new CustomUserMessageAuthenticationException('Token has expired.');
+        }
+
         return new SelfValidatingPassport(
             new UserBadge($username)
         );

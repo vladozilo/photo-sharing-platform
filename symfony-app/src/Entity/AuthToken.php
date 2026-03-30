@@ -30,9 +30,19 @@ class AuthToken
     #[Assert\NotNull]
     private \DateTimeInterface $createdAt;
 
-    public function __construct()
+    #[ORM\Column(type: 'datetime')]
+    #[Assert\NotNull]
+    private \DateTimeInterface $expiresAt;
+
+    public function __construct(string $ttl = '24 hours')
     {
         $this->createdAt = new \DateTime();
+        $this->expiresAt = new \DateTime('+' . $ttl);
+    }
+
+    public function isExpired(): bool
+    {
+        return new \DateTime() > $this->expiresAt;
     }
 
     public function getId(): ?int
@@ -59,6 +69,17 @@ class AuthToken
     public function setUser(User $user): self
     {
         $this->user = $user;
+        return $this;
+    }
+
+    public function getExpiresAt(): \DateTimeInterface
+    {
+        return $this->expiresAt;
+    }
+
+    public function setExpiresAt(\DateTimeInterface $expiresAt): self
+    {
+        $this->expiresAt = $expiresAt;
         return $this;
     }
 

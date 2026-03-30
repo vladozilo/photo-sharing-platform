@@ -21,7 +21,9 @@ use Symfony\Component\Console\Style\SymfonyStyle;
 class SeedDatabaseCommand extends Command
 {
     public function __construct(
-        private EntityManagerInterface $entityManager
+        private readonly EntityManagerInterface $entityManager,
+        #[\Symfony\Component\DependencyInjection\Attribute\Autowire('%auth_token_ttl%')]
+        private readonly string $authTokenTtl,
     ) {
         parent::__construct();
     }
@@ -89,7 +91,7 @@ class SeedDatabaseCommand extends Command
         // Create auth tokens for each user
         foreach ($users as $user) {
             $token = bin2hex(random_bytes(32));
-            $authToken = new AuthToken();
+            $authToken = new AuthToken($this->authTokenTtl);
             $authToken->setToken($token)
                 ->setUser($user);
 
