@@ -41,3 +41,13 @@
 - **PhotoFilterDto** — readonly DTO z `#[MapQueryString]` w kontrolerze — Symfony automatycznie mapuje query parametry na DTO, bez ręcznego parsowania.
 - **PhotoRepository** — dynamiczne budowanie zapytania na podstawie filtra. Prefix LIKE dla location, camera, username; full LIKE dla description; zakres dat dla `taken_at`.
 - Pole `taken_at` z zadania zaimplementowane jako `taken_from`/`taken_to` (zakres dat) — filtrowanie po dokładnej dacie+godzinie byłoby niepraktyczne dla użytkownika.
+
+## Testy
+
+25 testów (45 asercji) w trzech kategoriach:
+
+- **Unit** (9) — `PhoenixApiClientTest` (mock HTTP: success, 401, 500, connection error, empty), `PhotoImportServiceTest` (mock API client: tworzenie zdjęć, poprawność danych, brak tokenu, propagacja wyjątku)
+- **Integration** (9) — `PhotoRepositoryTest` — filtrowanie po lokalizacji, kamerze, opisie, użytkowniku, zakresie dat, filtrach łączonych, brak wyników, null filter
+- **Functional** (6) — `HomeControllerTest` — strona główna, filtry w query params, zachowanie wartości formularza, filtrowanie po dacie
+
+Użyte techniki: `MockHttpClient` (Symfony), `createMock` (PHPUnit), `KernelTestCase` z rzeczywistą bazą danych, `WebTestCase` z crawlerem.
