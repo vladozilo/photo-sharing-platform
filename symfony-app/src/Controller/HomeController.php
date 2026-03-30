@@ -30,8 +30,11 @@ class HomeController extends AbstractController
         $userLikes = [];
 
         if ($currentUser) {
+            $photoIds = array_map(fn ($photo) => $photo->getId(), $photos);
+            $likedIds = $this->likeRepository->findLikedPhotoIds($currentUser, $photoIds);
+
             foreach ($photos as $photo) {
-                $userLikes[$photo->getId()] = $this->likeRepository->hasUserLikedPhoto($currentUser, $photo);
+                $userLikes[$photo->getId()] = in_array($photo->getId(), $likedIds, true);
             }
         }
 

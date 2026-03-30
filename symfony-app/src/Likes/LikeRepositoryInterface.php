@@ -16,4 +16,10 @@ interface LikeRepositoryInterface
     public function createLike(User $user, Photo $photo): Like;
 
     public function updatePhotoCounter(Photo $photo, int $increment): void;
+
+    /**
+     * @param int[] $photoIds
+     * @return int[] photo IDs liked by the user
+     */
+    public function findLikedPhotoIds(User $user, array $photoIds): array;
 }

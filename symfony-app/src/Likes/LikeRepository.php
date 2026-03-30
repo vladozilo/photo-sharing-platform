@@ -73,6 +73,26 @@ final class LikeRepository extends ServiceEntityRepository implements LikeReposi
     }
 
     #[\Override]
+    public function findLikedPhotoIds(User $user, array $photoIds): array
+    {
+        if (empty($photoIds)) {
+            return [];
+        }
+
+        return array_column(
+            $this->createQueryBuilder('l')
+                ->select('IDENTITY(l.photo) AS photoId')
+                ->where('l.user = :user')
+                ->andWhere('l.photo IN (:photoIds)')
+                ->setParameter('user', $user)
+                ->setParameter('photoIds', $photoIds)
+                ->getQuery()
+                ->getScalarResult(),
+            'photoId'
+        );
+    }
+
+    #[\Override]
     public function updatePhotoCounter(Photo $photo, int $increment): void
     {
         $em = $this->getEntityManager();
