@@ -9,6 +9,7 @@ use App\Entity\User;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 
+/** @extends ServiceEntityRepository<Like> */
 final class LikeRepository extends ServiceEntityRepository implements LikeRepositoryInterface
 {
     public function __construct(ManagerRegistry $registry)

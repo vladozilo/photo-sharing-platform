@@ -25,7 +25,7 @@ class PhotoController extends AbstractController
     #[Route('/photo/{id}/like', name: 'photo_like', methods: ['POST'])]
     public function like(int $id, Request $request): Response
     {
-        if (!$this->isCsrfTokenValid('like-photo-' . $id, $request->request->get('_token'))) {
+        if (!$this->isCsrfTokenValid('like-photo-' . $id, $request->request->getString('_token'))) {
             $this->addFlash('error', 'Invalid CSRF token.');
             return $this->redirectToRoute('home');
         }
