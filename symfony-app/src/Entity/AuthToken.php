@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Entity;
 
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: \App\Repository\AuthTokenRepository::class)]
 #[ORM\Table(name: 'auth_tokens')]
@@ -16,13 +17,17 @@ class AuthToken
     private ?int $id = null;
 
     #[ORM\Column(type: 'string', length: 255)]
+    #[Assert\NotBlank]
+    #[Assert\Length(max: 255)]
     private string $token;
 
     #[ORM\ManyToOne(targetEntity: User::class)]
     #[ORM\JoinColumn(nullable: false)]
+    #[Assert\NotNull]
     private User $user;
 
     #[ORM\Column(type: 'datetime')]
+    #[Assert\NotNull]
     private \DateTimeInterface $createdAt;
 
     public function __construct()
