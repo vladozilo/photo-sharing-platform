@@ -5,20 +5,18 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use App\Entity\User;
-use App\Repository\LikeRepositoryInterface;
-use App\Service\LikeService;
+use App\Enum\UserRole;
 use App\Repository\PhotoRepository;
+use App\Service\LikeService;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
-use App\Enum\UserRole;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 class PhotoController extends AbstractController
 {
     public function __construct(
-        private readonly LikeRepositoryInterface $likeRepository,
         private readonly LikeService $likeService,
         private readonly PhotoRepository $photoRepository,
     ) {}
@@ -40,13 +38,8 @@ class PhotoController extends AbstractController
             throw $this->createNotFoundException('Photo not found');
         }
 
-        if ($this->likeRepository->hasUserLikedPhoto($user, $photo)) {
-            $this->likeRepository->unlikePhoto($user, $photo);
-            $this->addFlash('info', 'Photo unliked!');
-        } else {
-            $this->likeService->execute($user, $photo);
-            $this->addFlash('success', 'Photo liked!');
-        }
+        $liked = $this->likeService->toggle($user, $photo);
+        $this->addFlash($liked ? 'success' : 'info', $liked ? 'Photo liked!' : 'Photo unliked!');
 
         return $this->redirectToRoute('home');
     }

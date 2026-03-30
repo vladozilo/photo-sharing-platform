@@ -22,7 +22,49 @@ class LikeServiceTest extends KernelTestCase
         $this->em = self::getContainer()->get(EntityManagerInterface::class);
     }
 
-    public function testExecuteCreatesLikeAndIncrementsCounter(): void
+    public function testToggleLikesPhoto(): void
+    {
+        [$user, $photo] = $this->createUserWithPhoto();
+
+        $result = $this->service->toggle($user, $photo);
+
+        $this->assertTrue($result);
+        $this->em->refresh($photo);
+        $this->assertSame(1, $photo->getLikeCounter());
+    }
+
+    public function testToggleUnlikesAlreadyLikedPhoto(): void
+    {
+        [$user, $photo] = $this->createUserWithPhoto();
+
+        $this->service->toggle($user, $photo);
+        $result = $this->service->toggle($user, $photo);
+
+        $this->assertFalse($result);
+        $this->em->refresh($photo);
+        $this->assertSame(0, $photo->getLikeCounter());
+    }
+
+    public function testToggleByDifferentUsersIncrementsCounter(): void
+    {
+        [$user1, $photo] = $this->createUserWithPhoto();
+
+        $user2 = new User();
+        $user2->setUsername('like_u2_' . uniqid())->setEmail('u2_' . uniqid() . '@test.com');
+        $this->em->persist($user2);
+        $this->em->flush();
+
+        $this->service->toggle($user1, $photo);
+        $this->service->toggle($user2, $photo);
+
+        $this->em->refresh($photo);
+        $this->assertSame(2, $photo->getLikeCounter());
+    }
+
+    /**
+     * @return array{User, Photo}
+     */
+    private function createUserWithPhoto(): array
     {
         $user = new User();
         $user->setUsername('like_test_' . uniqid())->setEmail('like_' . uniqid() . '@test.com');
@@ -33,34 +75,7 @@ class LikeServiceTest extends KernelTestCase
         $this->em->persist($photo);
         $this->em->flush();
 
-        $this->assertSame(0, $photo->getLikeCounter());
-
-        $this->service->execute($user, $photo);
-
-        $this->em->refresh($photo);
-        $this->assertSame(1, $photo->getLikeCounter());
-    }
-
-    public function testExecuteTwiceIncrementsCounterTwice(): void
-    {
-        $user1 = new User();
-        $user1->setUsername('like_u1_' . uniqid())->setEmail('u1_' . uniqid() . '@test.com');
-        $this->em->persist($user1);
-
-        $user2 = new User();
-        $user2->setUsername('like_u2_' . uniqid())->setEmail('u2_' . uniqid() . '@test.com');
-        $this->em->persist($user2);
-
-        $photo = new Photo();
-        $photo->setImageUrl('https://example.com/1.jpg')->setUser($user1);
-        $this->em->persist($photo);
-        $this->em->flush();
-
-        $this->service->execute($user1, $photo);
-        $this->service->execute($user2, $photo);
-
-        $this->em->refresh($photo);
-        $this->assertSame(2, $photo->getLikeCounter());
+        return [$user, $photo];
     }
 
     protected function tearDown(): void
