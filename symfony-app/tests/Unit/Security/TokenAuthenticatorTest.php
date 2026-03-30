@@ -81,9 +81,9 @@ class TokenAuthenticatorTest extends TestCase
         $user = new User();
         $user->setUsername('test_user')->setEmail('test@test.com');
 
-        $authToken = new AuthToken('0 seconds');
+        $authToken = new AuthToken();
         $authToken->setUser($user);
-        sleep(1);
+        $authToken->setExpiresAt(new \DateTimeImmutable('-1 hour'));
 
         $this->authTokenRepository->method('findOneBy')->willReturn($authToken);
 
