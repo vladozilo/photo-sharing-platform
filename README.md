@@ -1,85 +1,88 @@
+# Photo Sharing Platform
+
+Monorepo z dwiema aplikacjami — Symfony (frontend webowy) i Phoenix (REST API mikroserwis) — z oddzielnymi bazami danych PostgreSQL, orkiestrowane przez Docker Compose.
+
 ## Architektura
 
-Ten projekt składa się z dwóch oddzielnych aplikacji z własnymi bazami danych:
-
-- **Symfony App** (port 8000): Główna aplikacja internetowa
-  - Baza danych: `symfony-db` (PostgreSQL, port 5432)
-  - Nazwa bazy danych: `symfony_app`
-
-- **Phoenix API** (port 4000): Mikroserwis REST API
-  - Baza danych: `phoenix-db` (PostgreSQL, port 5433)
-  - Nazwa bazy danych: `phoenix_api`
-
-## Szybki start
-```bash
-docker-compose up -d
-
-# Konfiguracja bazy danych Symfony
-docker-compose exec symfony php bin/console doctrine:migrations:migrate --no-interaction
-docker-compose exec symfony php bin/console doctrine:fixtures:load --no-interaction
-
-# Konfiguracja bazy danych Phoenix
-docker-compose exec phoenix mix ecto.migrate
-docker-compose exec phoenix mix run priv/repo/seeds.exs
+```
+symfony-app/    Symfony 6.4, PHP 8.4    port 8000    symfony-db (PostgreSQL, port 5432)
+phoenix-api/    Phoenix 1.7, Elixir 1.15   port 4000    phoenix-db (PostgreSQL, port 5433)
 ```
 
-Dostęp do aplikacji:
+Symfony App komunikuje się z Phoenix API przez HTTP (`PHOENIX_BASE_URL`). Phoenix API wystawia endpoint `/api/photos` z autoryzacją przez nagłówek `access-token`.
+
+## Wymagania
+
+- Docker i Docker Compose v2
+
+## Szybki start
+
+```bash
+docker compose up -d
+
+# Symfony — migracje i dane testowe
+docker compose exec symfony php bin/console doctrine:migrations:migrate --no-interaction
+docker compose exec symfony php bin/console doctrine:fixtures:load --no-interaction
+
+# Phoenix — migracje i dane testowe
+docker compose exec phoenix mix ecto.migrate
+docker compose exec phoenix mix run priv/repo/seeds.exs
+```
+
+Aplikacje:
 - Symfony App: http://localhost:8000
 - Phoenix API: http://localhost:4000
 
-## Komendy Symfony
+## Uruchamianie testów
 
-### Migracja bazy danych
 ```bash
-docker-compose exec symfony php bin/console doctrine:migrations:migrate --no-interaction
+# Symfony
+docker compose exec symfony vendor/bin/phpunit
+
+# Phoenix
+docker compose exec phoenix bash -c 'MIX_ENV=test DB_HOST=phoenix-db mix test'
+
+# Analiza statyczna (PHPStan level 8)
+docker compose exec symfony vendor/bin/phpstan analyse --memory-limit=512M
 ```
 
-### Ponowne tworzenie bazy danych
+## Przydatne komendy
+
+### Symfony
+
 ```bash
-docker-compose exec symfony php bin/console doctrine:schema:drop --force --full-database
-docker-compose exec symfony php bin/console doctrine:migrations:migrate --no-interaction
-docker-compose exec symfony php bin/console doctrine:fixtures:load --no-interaction
+# Cache
+docker compose exec symfony php bin/console cache:clear
+
+# Nowa migracja
+docker compose exec symfony php bin/console doctrine:migrations:diff
+
+# Reset bazy danych
+docker compose exec symfony php bin/console doctrine:schema:drop --force --full-database
+docker compose exec symfony php bin/console doctrine:migrations:migrate --no-interaction
+docker compose exec symfony php bin/console doctrine:fixtures:load --no-interaction
+
+# Restart kontenera
+docker compose restart symfony
 ```
 
-### Czyszczenie pamięci podręcznej (Cache)
+### Phoenix
+
 ```bash
-docker-compose exec symfony php bin/console cache:clear
+# Reset bazy danych
+docker compose exec phoenix mix ecto.reset
+docker compose exec phoenix mix run priv/repo/seeds.exs
+
+# Restart kontenera
+docker compose restart phoenix
 ```
 
-### Restart
-```bash
-docker-compose restart symfony
+## Logowanie (Symfony App)
+
+Aplikacja używa autoryzacji tokenowej przez URL. Po załadowaniu fixtures, tokeny są wyświetlane w konsoli. Przykład:
+
+```
+http://localhost:8000/auth/{username}/{token}
 ```
 
-### Uruchamianie testów
-```bash
-docker-compose exec symfony php bin/phpunit
-```
-
-## Komendy Phoenix
-
-### Migracja bazy danych
-```bash
-docker-compose exec phoenix mix ecto.migrate
-```
-
-### Seedowanie bazy danych
-```bash
-docker-compose exec phoenix mix run priv/repo/seeds.exs
-```
-
-### Ponowne tworzenie bazy danych
-```bash
-docker-compose exec phoenix mix ecto.reset
-docker-compose exec phoenix mix run priv/repo/seeds.exs
-```
-
-### Restart
-```bash
-docker-compose restart phoenix
-```
-
-### Uruchamianie testów
-```bash
-docker-compose exec phoenix mix test
-```
+Tokeny wygasają po 24 godzinach (konfigurowalne w `services.yaml`).
