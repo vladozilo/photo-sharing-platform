@@ -16,7 +16,7 @@
 10. **PHPStan level 8** — statyczna analiza z rozszerzeniami dla Symfony i Doctrine.
 11. **Walidacja encji** — Symfony Validator constraints na `User`, `Photo` i `AuthToken`.
 12. **Unique constraint na likes** — `UNIQUE(user_id, photo_id)` na poziomie bazy danych.
-13. **Upgrade PHP 8.1 → 8.3** — PHP 8.1 osiągnął End of Life w styczniu 2026 (brak łatek bezpieczeństwa). Upgrade umożliwia też użycie readonly klas, enum typów i nowszych funkcji języka.
+13. **Upgrade PHP 8.1 → 8.4** — PHP 8.1 osiągnął End of Life w styczniu 2026 (brak łatek bezpieczeństwa). PHP 8.4 ma aktywne wsparcie do stycznia 2027.
 14. **UserRole enum** — wyekstrahowano magic string `'ROLE_USER'` do enuma.
 15. **Jawne attribute mapping Doctrine** — usunięto `doctrine/annotations` (deprecated).
 16. **Wygasanie tokenów** — kolumna `expires_at` w `AuthToken` z konfigurowalnym TTL (`auth_token_ttl` w `services.yaml`).
