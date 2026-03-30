@@ -151,7 +151,9 @@ class User implements UserInterface
 
     public function setPhoenixApiToken(?string $phoenixApiToken): self
     {
-        $this->phoenixApiToken = $phoenixApiToken;
+        $trimmed = $phoenixApiToken !== null ? trim($phoenixApiToken) : null;
+
+        $this->phoenixApiToken = $trimmed !== '' ? $trimmed : null;
         return $this;
     }
 
