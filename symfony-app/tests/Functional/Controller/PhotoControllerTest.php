@@ -77,6 +77,27 @@ class PhotoControllerTest extends WebTestCase
         $this->assertSame(1, $updatedPhoto->getLikeCounter());
     }
 
+    public function testUnlikeDecrementsCounter(): void
+    {
+        $user = $this->createAndLoginUser();
+        $photo = $this->createPhoto($user);
+
+        // Like
+        $csrfToken = $this->getCsrfTokenForPhoto($photo);
+        $this->client->request('POST', '/photo/' . $photo->getId() . '/like', [
+            '_token' => $csrfToken,
+        ]);
+
+        // Unlike
+        $csrfToken = $this->getCsrfTokenForPhoto($photo);
+        $this->client->request('POST', '/photo/' . $photo->getId() . '/like', [
+            '_token' => $csrfToken,
+        ]);
+
+        $updatedPhoto = self::getContainer()->get(PhotoRepository::class)->find($photo->getId());
+        $this->assertSame(0, $updatedPhoto->getLikeCounter());
+    }
+
     private function getCsrfTokenForPhoto(Photo $photo): string
     {
         $crawler = $this->client->request('GET', '/');

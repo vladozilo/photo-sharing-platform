@@ -29,6 +29,17 @@ class HomeControllerTest extends WebTestCase
         $this->assertResponseIsSuccessful();
     }
 
+    public function testHomepageShowsEmptyState(): void
+    {
+        $this->em->createQuery('DELETE FROM App\Entity\Photo')->execute();
+
+        $this->client->request('GET', '/');
+
+        $this->assertResponseIsSuccessful();
+        $this->assertSelectorCount(0, '.photo-card');
+        $this->assertSelectorTextContains('.empty-state', 'No photos yet');
+    }
+
     public function testHomepageShowsAllPhotos(): void
     {
         $this->client->request('GET', '/');

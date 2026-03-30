@@ -47,6 +47,17 @@ class AuthControllerTest extends WebTestCase
         $this->assertResponseStatusCodeSame(401);
     }
 
+    public function testLoginWithExpiredToken(): void
+    {
+        [$user, $authToken] = $this->createUserWithToken('expired_user');
+        $authToken->setExpiresAt(new \DateTime('-1 hour'));
+        $this->em->flush();
+
+        $this->client->request('GET', '/auth/' . $user->getUsername() . '/' . $authToken->getToken());
+
+        $this->assertResponseStatusCodeSame(401);
+    }
+
     public function testLogoutRedirectsToHome(): void
     {
         $this->client->request('GET', '/logout');
@@ -57,13 +68,13 @@ class AuthControllerTest extends WebTestCase
     /**
      * @return array{User, AuthToken}
      */
-    private function createUserWithToken(string $username): array
+    private function createUserWithToken(string $username, string $ttl = '24 hours'): array
     {
         $user = new User();
         $user->setUsername($username)->setEmail($username . '@test.com');
         $this->em->persist($user);
 
-        $authToken = new AuthToken();
+        $authToken = new AuthToken($ttl);
         $authToken->setUser($user);
         $this->em->persist($authToken);
 
