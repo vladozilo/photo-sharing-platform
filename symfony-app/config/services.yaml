@@ -16,3 +16,4 @@ services:
             - '../src/Exception/'
 
     App\Likes\LikeRepositoryInterface: '@App\Likes\LikeRepository'
+    App\Service\PhoenixApiClientInterface: '@App\Service\PhoenixApiClient'

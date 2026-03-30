@@ -12,7 +12,7 @@ use Doctrine\ORM\EntityManagerInterface;
 readonly class PhotoImportService
 {
     public function __construct(
-        private PhoenixApiClient       $phoenixApiClient,
+        private PhoenixApiClientInterface $phoenixApiClient,
         private EntityManagerInterface $entityManager,
     ) {}
 

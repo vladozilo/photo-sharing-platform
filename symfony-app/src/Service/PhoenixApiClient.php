@@ -9,7 +9,7 @@ use App\Exception\PhoenixApiException;
 use Symfony\Component\Serializer\SerializerInterface;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 
-readonly class PhoenixApiClient
+readonly class PhoenixApiClient implements PhoenixApiClientInterface
 {
     public function __construct(
         private HttpClientInterface $phoenixApiClient,
