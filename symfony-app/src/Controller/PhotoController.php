@@ -4,25 +4,27 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
+use App\Entity\User;
 use App\Likes\LikeRepositoryInterface;
 use App\Likes\LikeService;
 use App\Repository\PhotoRepository;
-use App\Repository\UserRepository;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use App\Enum\UserRole;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 class PhotoController extends AbstractController
 {
     public function __construct(
         private readonly LikeRepositoryInterface $likeRepository,
         private readonly LikeService $likeService,
-        private readonly UserRepository $userRepository,
         private readonly PhotoRepository $photoRepository,
     ) {}
 
     #[Route('/photo/{id}/like', name: 'photo_like', methods: ['POST'])]
+    #[IsGranted(UserRole::User->value)]
     public function like(int $id, Request $request): Response
     {
         if (!$this->isCsrfTokenValid('like-photo-' . $id, $request->request->getString('_token'))) {
@@ -30,18 +32,8 @@ class PhotoController extends AbstractController
             return $this->redirectToRoute('home');
         }
 
-        $userId = $request->getSession()->get('user_id');
-
-        if (!$userId) {
-            $this->addFlash('error', 'You must be logged in to like photos.');
-            return $this->redirectToRoute('home');
-        }
-
-        $user = $this->userRepository->find($userId);
-        if (!$user) {
-            $request->getSession()->clear();
-            return $this->redirectToRoute('home');
-        }
+        /** @var User $user */
+        $user = $this->getUser();
 
         $photo = $this->photoRepository->find($id);
         if (!$photo) {

@@ -183,7 +183,7 @@
         </div>
     {% endfor %}
     
-    {% if app.session.get('user_id') %}
+    {% if app.user %}
         <div class="profile-menu">
             <a href="{{ path('profile') }}" class="profile-icon" title="My Profile">
                 👤
