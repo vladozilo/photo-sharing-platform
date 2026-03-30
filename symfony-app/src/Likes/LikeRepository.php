@@ -32,12 +32,15 @@ final class LikeRepository extends ServiceEntityRepository implements LikeReposi
             ->getQuery()
             ->getOneOrNullResult();
 
-        if ($like) {
+        if (!$like) {
+            return;
+        }
+
+        $em->wrapInTransaction(function () use ($em, $like, $photo): void {
             $em->remove($like);
             $photo->setLikeCounter($photo->getLikeCounter() - 1);
             $em->persist($photo);
-            $em->flush();
-        }
+        });
     }
 
     #[\Override]
