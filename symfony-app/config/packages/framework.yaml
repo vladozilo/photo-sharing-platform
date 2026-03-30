@@ -9,6 +9,10 @@ framework:
         handler_id: null
         cookie_secure: auto
         cookie_samesite: lax
+    http_client:
+        scoped_clients:
+            phoenix_api.client:
+                base_uri: '%env(PHOENIX_BASE_URL)%'
 
 when@test:
     framework:

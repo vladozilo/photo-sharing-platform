@@ -10,6 +10,9 @@ services:
         resource: '../src/'
         exclude:
             - '../src/Kernel.php'
+            - '../src/Dto/'
+            - '../src/Entity/'
             - '../src/Enum/'
+            - '../src/Exception/'
 
     App\Likes\LikeRepositoryInterface: '@App\Likes\LikeRepository'

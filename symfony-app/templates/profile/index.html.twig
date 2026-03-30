@@ -203,7 +203,31 @@
                 <div class="stat-label">Photos</div>
             </div>
         </div>
-        
+
+        <div class="profile-section" style="margin-top: 30px; padding-top: 30px; border-top: 2px solid #f0f0f0;">
+            <div class="profile-field">
+                <div class="profile-field-label">Phoenix API Token</div>
+                <form method="post" action="{{ path('profile_save_phoenix_token') }}" style="display: flex; gap: 10px; margin-top: 10px;">
+                    <input type="hidden" name="_token" value="{{ csrf_token('phoenix-token') }}">
+                    <input type="text" name="phoenix_api_token" value="{{ user.phoenixApiToken }}"
+                           placeholder="Enter your Phoenix API access token"
+                           style="flex: 1; padding: 10px 15px; border: 2px solid #e0e0e0; border-radius: 8px; font-size: 14px;">
+                    <button type="submit" class="back-button" style="margin-top: 0;">Save</button>
+                </form>
+            </div>
+
+            {% if user.phoenixApiToken %}
+                <div style="margin-top: 15px;">
+                    <form method="post" action="{{ path('profile_import_photos') }}">
+                        <input type="hidden" name="_token" value="{{ csrf_token('import-photos') }}">
+                        <button type="submit" class="back-button" style="margin-top: 0; width: 100%; text-align: center;">
+                            Import photos from Phoenix API
+                        </button>
+                    </form>
+                </div>
+            {% endif %}
+        </div>
+
         <div style="text-align: center;">
             <a href="{{ path('home') }}" class="back-button">← Back to Gallery</a>
         </div>
