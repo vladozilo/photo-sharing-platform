@@ -16,7 +16,7 @@ class PhotoRepository extends ServiceEntityRepository
         parent::__construct($registry, Photo::class);
     }
 
-    /** @return Photo[] */
+    /** @return list<Photo> */
     public function findAllWithUsers(): array
     {
         return $this->createQueryBuilder('p')
