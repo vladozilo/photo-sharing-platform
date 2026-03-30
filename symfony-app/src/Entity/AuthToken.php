@@ -16,9 +16,9 @@ class AuthToken
     #[ORM\Column(type: 'integer')]
     private ?int $id = null;
 
-    #[ORM\Column(type: 'string', length: 255)]
+    #[ORM\Column(type: 'string', length: 64)]
     #[Assert\NotBlank]
-    #[Assert\Length(max: 255)]
+    #[Assert\Length(exactly: 64)]
     private string $token;
 
     #[ORM\ManyToOne(targetEntity: User::class)]
@@ -36,6 +36,7 @@ class AuthToken
 
     public function __construct(string $ttl = '24 hours')
     {
+        $this->token = bin2hex(random_bytes(32));
         $this->createdAt = new \DateTime();
         $this->expiresAt = new \DateTime('+' . $ttl);
     }
