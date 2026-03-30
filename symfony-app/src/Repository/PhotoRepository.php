@@ -27,12 +27,12 @@ class PhotoRepository extends ServiceEntityRepository
 
         if ($filter?->location) {
             $qb->andWhere('p.location LIKE :location')
-                ->setParameter('location', $filter->location . '%');
+                ->setParameter('location', '%' . $filter->location . '%');
         }
 
         if ($filter?->camera) {
             $qb->andWhere('p.camera LIKE :camera')
-                ->setParameter('camera', $filter->camera . '%');
+                ->setParameter('camera', '%' . $filter->camera . '%');
         }
 
         if ($filter?->description) {

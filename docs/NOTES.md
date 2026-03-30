@@ -41,7 +41,7 @@
 ## Zadanie 3 — Filtrowanie zdjęć
 
 - **PhotoFilterDto** — readonly DTO z `#[MapQueryString]` — Symfony automatycznie mapuje query parametry na DTO, bez ręcznego parsowania.
-- **PhotoRepository** — dynamiczne budowanie zapytania. Prefix LIKE dla location, camera, username; full LIKE dla description; zakres dat dla `taken_at`.
+- **PhotoRepository** — dynamiczne budowanie zapytania. Full LIKE dla location, camera, description; prefix LIKE dla username; zakres dat dla `taken_at`.
 - Pole `taken_at` z zadania zaimplementowane jako `taken_from`/`taken_to` (zakres dat) — filtrowanie po dokładnej dacie+godzinie byłoby niepraktyczne.
 
 ## Zadanie 4 — Rate-limiting w PhoenixApi
