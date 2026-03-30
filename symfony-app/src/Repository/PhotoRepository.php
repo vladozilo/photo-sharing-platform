@@ -55,6 +55,7 @@ class PhotoRepository extends ServiceEntityRepository
                 ->setParameter('username', $filter->username . '%');
         }
 
+        /** @var list<Photo> */
         return $qb->getQuery()->getResult();
     }
 }
