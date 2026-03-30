@@ -11,14 +11,13 @@ use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 
 /** @extends ServiceEntityRepository<Like> */
-final class LikeRepository extends ServiceEntityRepository implements LikeRepositoryInterface
+final class LikeRepository extends ServiceEntityRepository
 {
     public function __construct(ManagerRegistry $registry)
     {
         parent::__construct($registry, Like::class);
     }
 
-    #[\Override]
     public function unlikePhoto(User $user, Photo $photo): void
     {
         $em = $this->getEntityManager();
@@ -46,7 +45,6 @@ final class LikeRepository extends ServiceEntityRepository implements LikeReposi
         });
     }
 
-    #[\Override]
     public function hasUserLikedPhoto(User $user, Photo $photo): bool
     {
         $count = $this->createQueryBuilder('l')
@@ -61,7 +59,6 @@ final class LikeRepository extends ServiceEntityRepository implements LikeReposi
         return $count > 0;
     }
 
-    #[\Override]
     public function createLike(User $user, Photo $photo): Like
     {
         $like = new Like();
@@ -75,7 +72,10 @@ final class LikeRepository extends ServiceEntityRepository implements LikeReposi
         return $like;
     }
 
-    #[\Override]
+    /**
+     * @param list<int> $photoIds
+     * @return list<int>
+     */
     public function findLikedPhotoIds(User $user, array $photoIds): array
     {
         if (empty($photoIds)) {
@@ -95,7 +95,6 @@ final class LikeRepository extends ServiceEntityRepository implements LikeReposi
         return array_column($results, 'photoId');
     }
 
-    #[\Override]
     public function updatePhotoCounter(Photo $photo, int $increment): void
     {
         $em = $this->getEntityManager();

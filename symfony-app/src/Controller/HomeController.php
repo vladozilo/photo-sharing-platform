@@ -6,7 +6,7 @@ namespace App\Controller;
 
 use App\Dto\PhotoFilterDto;
 use App\Entity\User;
-use App\Repository\LikeRepositoryInterface;
+use App\Repository\LikeRepository;
 use App\Repository\PhotoRepository;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
@@ -17,7 +17,7 @@ class HomeController extends AbstractController
 {
     public function __construct(
         private readonly PhotoRepository $photoRepository,
-        private readonly LikeRepositoryInterface $likeRepository,
+        private readonly LikeRepository $likeRepository,
     ) {}
 
     #[Route('/', name: 'home')]
