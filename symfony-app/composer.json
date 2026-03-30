@@ -3,7 +3,6 @@
   "type": "project",
   "require": {
     "php": "^8.3",
-    "doctrine/annotations": "^2.0",
     "doctrine/doctrine-bundle": "^2.10",
     "doctrine/doctrine-migrations-bundle": "^3.6",
     "doctrine/orm": "^2.16",

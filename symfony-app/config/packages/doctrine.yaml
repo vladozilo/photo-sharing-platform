@@ -9,15 +9,10 @@ doctrine:
         auto_mapping: true
         mappings:
             App:
+                type: attribute
                 is_bundle: false
-                dir: '%kernel.project_dir%/src/Entity'
-                prefix: 'App\Entity'
-                alias: App
-            Likes:
-                is_bundle: false
-                dir: '%kernel.project_dir%/src/Likes'
-                prefix: 'App\Likes'
-                alias: Likes
+                dir: '%kernel.project_dir%/src'
+                prefix: 'App'
 
 when@test:
     doctrine:
