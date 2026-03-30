@@ -2,8 +2,9 @@
 
 declare(strict_types=1);
 
-namespace App\Likes;
+namespace App\Repository;
 
+use App\Entity\Like;
 use App\Entity\Photo;
 use App\Entity\User;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
@@ -22,6 +23,7 @@ final class LikeRepository extends ServiceEntityRepository implements LikeReposi
     {
         $em = $this->getEntityManager();
 
+        /** @var Like|null $like */
         $like = $em->createQueryBuilder()
             ->select('l')
             ->from(Like::class, 'l')
@@ -80,17 +82,17 @@ final class LikeRepository extends ServiceEntityRepository implements LikeReposi
             return [];
         }
 
-        return array_column(
-            $this->createQueryBuilder('l')
-                ->select('IDENTITY(l.photo) AS photoId')
-                ->where('l.user = :user')
-                ->andWhere('l.photo IN (:photoIds)')
-                ->setParameter('user', $user)
-                ->setParameter('photoIds', $photoIds)
-                ->getQuery()
-                ->getScalarResult(),
-            'photoId'
-        );
+        /** @var list<array{photoId: int}> $results */
+        $results = $this->createQueryBuilder('l')
+            ->select('IDENTITY(l.photo) AS photoId')
+            ->where('l.user = :user')
+            ->andWhere('l.photo IN (:photoIds)')
+            ->setParameter('user', $user)
+            ->setParameter('photoIds', $photoIds)
+            ->getQuery()
+            ->getScalarResult();
+
+        return array_column($results, 'photoId');
     }
 
     #[\Override]

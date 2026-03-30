@@ -2,17 +2,18 @@
 
 declare(strict_types=1);
 
-namespace App\Likes;
+namespace App\Service;
 
 use App\Entity\Photo;
 use App\Entity\User;
+use App\Repository\LikeRepositoryInterface;
 use Doctrine\ORM\EntityManagerInterface;
 
-class LikeService
+readonly class LikeService
 {
     public function __construct(
-        private readonly LikeRepositoryInterface $likeRepository,
-        private readonly EntityManagerInterface $entityManager,
+        private LikeRepositoryInterface $likeRepository,
+        private EntityManagerInterface  $entityManager,
     ) {}
 
     public function execute(User $user, Photo $photo): void

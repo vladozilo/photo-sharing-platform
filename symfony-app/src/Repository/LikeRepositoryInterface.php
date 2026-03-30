@@ -2,8 +2,9 @@
 
 declare(strict_types=1);
 
-namespace App\Likes;
+namespace App\Repository;
 
+use App\Entity\Like;
 use App\Entity\Photo;
 use App\Entity\User;
 
@@ -18,8 +19,8 @@ interface LikeRepositoryInterface
     public function updatePhotoCounter(Photo $photo, int $increment): void;
 
     /**
-     * @param int[] $photoIds
-     * @return int[] photo IDs liked by the user
+     * @param list<int> $photoIds
+     * @return list<int> photo IDs liked by the user
      */
     public function findLikedPhotoIds(User $user, array $photoIds): array;
 }

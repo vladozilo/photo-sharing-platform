@@ -6,7 +6,7 @@ namespace App\Controller;
 
 use App\Dto\PhotoFilterDto;
 use App\Entity\User;
-use App\Likes\LikeRepositoryInterface;
+use App\Repository\LikeRepositoryInterface;
 use App\Repository\PhotoRepository;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
