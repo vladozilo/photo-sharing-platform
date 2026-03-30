@@ -14,3 +14,8 @@ config :phoenix_api, PhoenixApiWeb.Endpoint,
   server: false
 
 config :logger, level: :warn
+
+# High limits for tests to avoid interference
+config :phoenix_api, PhoenixApiWeb.Plugs.RateLimit,
+  per_user: %{max: 1000, window_ms: :timer.minutes(10)},
+  global: %{max: 10000, window_ms: :timer.hours(1)}

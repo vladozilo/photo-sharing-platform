@@ -125,6 +125,31 @@ defmodule PhoenixApiWeb.PhotoControllerTest do
              }
     end
 
+    test "returns 429 when per-user rate limit is exceeded", %{conn: conn} do
+      # Override config to low limit for this test
+      original = Application.get_env(:phoenix_api, PhoenixApiWeb.Plugs.RateLimit)
+
+      Application.put_env(:phoenix_api, PhoenixApiWeb.Plugs.RateLimit,
+        per_user: %{max: 2, window_ms: :timer.minutes(10)},
+        global: %{max: 10000, window_ms: :timer.hours(1)}
+      )
+
+      conn_with_token = put_req_header(conn, "access-token", "valid_test_token_123")
+
+      # Clear rate limiter state
+      :ets.delete_all_objects(:rate_limiter_table)
+
+      assert json_response(get(conn_with_token, "/api/photos"), 200)
+      assert json_response(get(conn_with_token, "/api/photos"), 200)
+
+      limited_conn = get(conn_with_token, "/api/photos")
+      assert limited_conn.status == 429
+      assert get_resp_header(limited_conn, "retry-after") == ["60"]
+
+      # Restore original config
+      Application.put_env(:phoenix_api, PhoenixApiWeb.Plugs.RateLimit, original)
+    end
+
     test "different users see only their own photos", %{conn: conn} do
       conn =
         conn

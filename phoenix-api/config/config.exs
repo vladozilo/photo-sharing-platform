@@ -14,6 +14,10 @@ config :phoenix_api, PhoenixApiWeb.Endpoint,
 
 config :phoenix_api, PhoenixApiWeb.Gettext, default_locale: "en", locales: ~w(en pl)
 
+config :phoenix_api, PhoenixApiWeb.Plugs.RateLimit,
+  per_user: %{max: 5, window_ms: :timer.minutes(10)},
+  global: %{max: 1000, window_ms: :timer.hours(1)}
+
 config :logger, :console,
   format: "$time $metadata[$level] $message\n",
   metadata: [:request_id]

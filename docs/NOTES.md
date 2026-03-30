@@ -42,12 +42,50 @@
 - **PhotoRepository** — dynamiczne budowanie zapytania na podstawie filtra. Prefix LIKE dla location, camera, username; full LIKE dla description; zakres dat dla `taken_at`.
 - Pole `taken_at` z zadania zaimplementowane jako `taken_from`/`taken_to` (zakres dat) — filtrowanie po dokładnej dacie+godzinie byłoby niepraktyczne dla użytkownika.
 
+## Zadanie 4 — Rate-limiting w PhoenixApi
+
+### Architektura
+
+Rate limiter zbudowany z wykorzystaniem OTP (Open Telecom Platform):
+
+- **GenServer** (`PhoenixApi.RateLimiter`) — proces OTP w drzewie nadzoru (supervision tree). Pełni rolę właściciela tabeli ETS i odpowiada za cykliczne czyszczenie wygasłych wpisów. **Nie jest w ścieżce krytycznej** — sprawdzenie limitów odbywa się bezpośrednio przez ETS bez serializacji przez GenServer. To kluczowa decyzja architektoniczna: naiwne podejście z `GenServer.call` dla każdego żądania tworzy wąskie gardło (serial bottleneck), ponieważ GenServer przetwarza wiadomości sekwencyjnie. Przy dużym ruchu kolejka wiadomości rośnie i dodaje opóźnienia.
+- **Publiczna tabela ETS** — utworzona z opcjami `:public`, `read_concurrency: true`, `write_concurrency: true`. Procesy obsługujące żądania HTTP odczytują i zapisują bezpośrednio, bez pośrednictwa GenServer.
+- **Plug** (`PhoenixApiWeb.Plugs.RateLimit`) — middleware Phoenix sprawdzający oba limity (per-user i globalny) przed obsługą żądania. Zwraca `429 Too Many Requests` z nagłówkiem `Retry-After`.
+- **Supervision tree** — RateLimiter uruchamiany przed Endpoint, więc jest dostępny gdy nadchodzą żądania. Strategia `:one_for_one` oznacza, że restart GenServera nie wpływa na inne procesy (ale tabela ETS jest tracona — rate limiter resetuje się, co jest zachowaniem fail-open).
+
+### Konfiguracja
+
+Limity konfigurowalne w `config.exs` (nie hardcoded):
+
+```elixir
+config :phoenix_api, PhoenixApiWeb.Plugs.RateLimit,
+  per_user: %{max: 5, window_ms: :timer.minutes(10)},
+  global: %{max: 1000, window_ms: :timer.hours(1)}
+```
+
+Środowisko testowe ma wyższe limity, aby testy nie interferowały ze sobą.
+
+### Znane ograniczenia
+
+- Brak atomowości read+write na publicznej ETS — pod bardzo wysokim obciążeniem współbieżnym możliwe jest przekroczenie limitu o kilka żądań. Dla rate limitera to akceptowalne (nie jest to system transakcyjny).
+- Stan rate limitera jest w pamięci — restart procesu resetuje wszystkie limity.
+- Dla systemu rozproszonego (wiele instancji) potrzebny byłby backend Redis lub baza danych.
+
 ## Testy
 
-25 testów (45 asercji) w trzech kategoriach:
+### SymfonyApp (25 testów, 45 asercji)
 
 - **Unit** (9) — `PhoenixApiClientTest` (mock HTTP: success, 401, 500, connection error, empty), `PhotoImportServiceTest` (mock API client: tworzenie zdjęć, poprawność danych, brak tokenu, propagacja wyjątku)
 - **Integration** (9) — `PhotoRepositoryTest` — filtrowanie po lokalizacji, kamerze, opisie, użytkowniku, zakresie dat, filtrach łączonych, brak wyników, null filter
 - **Functional** (6) — `HomeControllerTest` — strona główna, filtry w query params, zachowanie wartości formularza, filtrowanie po dacie
 
 Użyte techniki: `MockHttpClient` (Symfony), `createMock` (PHPUnit), `KernelTestCase` z rzeczywistą bazą danych, `WebTestCase` z crawlerem.
+
+### PhoenixApi (13 testów)
+
+- **Unit** (6) — `RateLimiterTest` — limity, niezależność kluczy, wygasanie okna czasowego, współbieżny dostęp z wielu procesów
+- **Integration** (7) — `PhotoControllerTest` — autoryzacja, izolacja danych użytkowników, odpowiedź 429 po przekroczeniu limitu z nagłówkiem `Retry-After`
+
+## Stopień wykorzystania AI
+
+Projekt realizowany z pomocą Claude Code (Anthropic) jako narzędzia wspomagającego. Decyzje architektoniczne, wybór wzorców, kolejność zmian i źródła dokumentacji — po mojej stronie. AI służyło do generowania kodu na podstawie moich wskazówek i do weryfikacji rozwiązań (PHPStan, testy).
