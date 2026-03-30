@@ -8,24 +8,24 @@ use App\Entity\Like;
 use App\Entity\Photo;
 use App\Entity\User;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\Persistence\ManagerRegistry;
 
 /** @extends ServiceEntityRepository<Like> */
 final class LikeRepository extends ServiceEntityRepository
 {
+    private EntityManagerInterface $em;
+
     public function __construct(ManagerRegistry $registry)
     {
         parent::__construct($registry, Like::class);
+        $this->em = $this->getEntityManager();
     }
 
     public function unlikePhoto(User $user, Photo $photo): void
     {
-        $em = $this->getEntityManager();
-
         /** @var Like|null $like */
-        $like = $em->createQueryBuilder()
-            ->select('l')
-            ->from(Like::class, 'l')
+        $like = $this->createQueryBuilder('l')
             ->where('l.user = :user')
             ->andWhere('l.photo = :photo')
             ->setParameter('user', $user)
@@ -38,10 +38,9 @@ final class LikeRepository extends ServiceEntityRepository
             return;
         }
 
-        $em->wrapInTransaction(function () use ($em, $like, $photo): void {
-            $em->remove($like);
+        $this->em->wrapInTransaction(function () use ($like, $photo): void {
+            $this->em->remove($like);
             $photo->setLikeCounter($photo->getLikeCounter() - 1);
-            $em->persist($photo);
         });
     }
 
@@ -65,9 +64,8 @@ final class LikeRepository extends ServiceEntityRepository
         $like->setUser($user);
         $like->setPhoto($photo);
 
-        $em = $this->getEntityManager();
-        $em->persist($like);
-        $em->flush();
+        $this->em->persist($like);
+        $this->em->flush();
 
         return $like;
     }
@@ -97,9 +95,8 @@ final class LikeRepository extends ServiceEntityRepository
 
     public function updatePhotoCounter(Photo $photo, int $increment): void
     {
-        $em = $this->getEntityManager();
         $photo->setLikeCounter($photo->getLikeCounter() + $increment);
-        $em->persist($photo);
-        $em->flush();
+        $this->em->persist($photo);
+        $this->em->flush();
     }
 }
