@@ -4,9 +4,12 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
+use App\Dto\PhoenixTokenDto;
 use App\Entity\User;
 use App\Enum\UserRole;
 use App\Exception\PhoenixApiException;
+use App\Form\ImportPhotosType;
+use App\Form\PhoenixTokenType;
 use App\Service\PhotoImportService;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -26,27 +29,44 @@ class ProfileController extends AbstractController
     #[Route('/profile', name: 'profile')]
     public function profile(): Response
     {
+        /** @var User $user */
+        $user = $this->getUser();
+
+        $tokenForm = $this->createForm(PhoenixTokenType::class, new PhoenixTokenDto($user->getPhoenixApiToken()), [
+            'action' => $this->generateUrl('profile_save_phoenix_token'),
+        ]);
+
+        $importForm = null;
+        if ($user->getPhoenixApiToken()) {
+            $importForm = $this->createForm(ImportPhotosType::class, null, [
+                'action' => $this->generateUrl('profile_import_photos'),
+            ]);
+        }
+
         return $this->render('profile/index.html.twig', [
-            'user' => $this->getUser(),
+            'user' => $user,
+            'tokenForm' => $tokenForm,
+            'importForm' => $importForm,
         ]);
     }
 
     #[Route('/profile/phoenix-token', name: 'profile_save_phoenix_token', methods: ['POST'])]
     public function savePhoenixToken(Request $request): Response
     {
-        if (!$this->isCsrfTokenValid('phoenix-token', $request->request->getString('_token'))) {
-            $this->addFlash('error', 'Invalid CSRF token.');
-            return $this->redirectToRoute('profile');
+        $form = $this->createForm(PhoenixTokenType::class, new PhoenixTokenDto());
+        $form->handleRequest($request);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            /** @var PhoenixTokenDto $dto */
+            $dto = $form->getData();
+
+            /** @var User $user */
+            $user = $this->getUser();
+            $user->setPhoenixApiToken($dto->phoenixApiToken);
+            $this->entityManager->flush();
+
+            $this->addFlash('success', 'Phoenix API token saved.');
         }
-
-        /** @var User $user */
-        $user = $this->getUser();
-        $token = trim($request->request->getString('phoenix_api_token'));
-
-        $user->setPhoenixApiToken($token ?: null);
-        $this->entityManager->flush();
-
-        $this->addFlash('success', 'Phoenix API token saved.');
 
         return $this->redirectToRoute('profile');
     }
@@ -54,23 +74,20 @@ class ProfileController extends AbstractController
     #[Route('/profile/import-photos', name: 'profile_import_photos', methods: ['POST'])]
     public function importPhotos(Request $request): Response
     {
-        if (!$this->isCsrfTokenValid('import-photos', $request->request->getString('_token'))) {
-            $this->addFlash('error', 'Invalid CSRF token.');
+        $form = $this->createForm(ImportPhotosType::class);
+        $form->handleRequest($request);
+
+        if (!$form->isSubmitted() || !$form->isValid()) {
             return $this->redirectToRoute('profile');
         }
 
         /** @var User $user */
         $user = $this->getUser();
 
-        if (!$user->getPhoenixApiToken()) {
-            $this->addFlash('error', 'Please set your Phoenix API token first.');
-            return $this->redirectToRoute('profile');
-        }
-
         try {
             $count = $this->photoImportService->importForUser($user);
             $this->addFlash('success', sprintf('Successfully imported %d photos.', $count));
-        } catch (PhoenixApiException $e) {
+        } catch (PhoenixApiException|\InvalidArgumentException $e) {
             $this->addFlash('error', $e->getMessage());
         }
 

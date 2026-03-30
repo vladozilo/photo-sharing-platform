@@ -43,12 +43,12 @@ class ProfileControllerTest extends WebTestCase
     {
         $user = $this->createAndLoginUser();
 
-        $csrfToken = $this->getPhoenixTokenCsrf();
-
-        $this->client->request('POST', '/profile/phoenix-token', [
-            '_token' => $csrfToken,
-            'phoenix_api_token' => 'my-api-token-123',
+        $crawler = $this->client->request('GET', '/profile');
+        $form = $crawler->selectButton('Save')->form([
+            'phoenix_token[phoenixApiToken]' => 'my-api-token-123',
         ]);
+
+        $this->client->submit($form);
 
         $this->assertResponseRedirects('/profile');
 
@@ -61,18 +61,35 @@ class ProfileControllerTest extends WebTestCase
         $user = $this->createAndLoginUser();
 
         // First save a token
-        $csrfToken = $this->getPhoenixTokenCsrf();
-        $this->client->request('POST', '/profile/phoenix-token', [
-            '_token' => $csrfToken,
-            'phoenix_api_token' => 'temp-token',
+        $crawler = $this->client->request('GET', '/profile');
+        $form = $crawler->selectButton('Save')->form([
+            'phoenix_token[phoenixApiToken]' => 'temp-token',
         ]);
+        $this->client->submit($form);
 
         // Then clear it
-        $csrfToken = $this->getPhoenixTokenCsrf();
-        $this->client->request('POST', '/profile/phoenix-token', [
-            '_token' => $csrfToken,
-            'phoenix_api_token' => '',
+        $crawler = $this->client->request('GET', '/profile');
+        $form = $crawler->selectButton('Save')->form([
+            'phoenix_token[phoenixApiToken]' => '',
         ]);
+        $this->client->submit($form);
+
+        $updatedUser = self::getContainer()->get(UserRepository::class)->find($user->getId());
+        $this->assertNull($updatedUser->getPhoenixApiToken());
+    }
+
+    public function testSaveTokenWithInvalidCsrfDoesNotPersist(): void
+    {
+        $user = $this->createAndLoginUser();
+
+        $this->client->request('POST', '/profile/phoenix-token', [
+            'phoenix_token' => [
+                'phoenixApiToken' => 'should-not-save',
+                '_token' => 'invalid-csrf',
+            ],
+        ]);
+
+        $this->assertResponseRedirects('/profile');
 
         $updatedUser = self::getContainer()->get(UserRepository::class)->find($user->getId());
         $this->assertNull($updatedUser->getPhoenixApiToken());
@@ -85,14 +102,6 @@ class ProfileControllerTest extends WebTestCase
         $crawler = $this->client->request('GET', '/profile');
 
         $this->assertSame(0, $crawler->filter('form[action*="import-photos"]')->count());
-    }
-
-    private function getPhoenixTokenCsrf(): string
-    {
-        $crawler = $this->client->request('GET', '/profile');
-        $form = $crawler->filter('form[action*="phoenix-token"]');
-
-        return $form->filter('input[name="_token"]')->attr('value');
     }
 
     private function createAndLoginUser(): User
