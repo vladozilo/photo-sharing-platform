@@ -10,16 +10,12 @@ use App\Entity\User;
 class LikeService
 {
     public function __construct(
-        private LikeRepositoryInterface $likeRepository
+        private LikeRepositoryInterface $likeRepository,
     ) {}
 
-    public function execute(Photo $photo): void
+    public function execute(User $user, Photo $photo): void
     {
-        try {
-            $this->likeRepository->createLike($photo);
-            $this->likeRepository->updatePhotoCounter($photo, 1);
-        } catch (\Throwable $e) {
-            throw new \Exception('Something went wrong while liking the photo');
-        }
+        $this->likeRepository->createLike($user, $photo);
+        $this->likeRepository->updatePhotoCounter($photo, 1);
     }
 }

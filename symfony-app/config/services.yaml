@@ -7,3 +7,5 @@ services:
         resource: '../src/'
         exclude:
             - '../src/Kernel.php'
+
+    App\Likes\LikeRepositoryInterface: '@App\Likes\LikeRepository'
