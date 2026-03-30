@@ -5,41 +5,23 @@
 ### Wprowadzone zmiany
 
 1. **SQL Injection w AuthController** — surowe zapytania SQL z interpolacją zmiennych zastąpiono zapytaniami Doctrine ORM. Naprawiono też walidację tokenu (wcześniej dowolny ważny token uwierzytelniał dowolnego użytkownika).
-
 2. **Brakujące repozytoria** — utworzono `UserRepository` i `AuthTokenRepository`, zmapowano w encjach.
-
 3. **Stateful LikeRepository** — repozytorium przechowywało `User` jako mutowalny stan (`setUser()`). Przeniesiono `User` jako jawny parametr metod — bezpieczniejsze dla singletonów.
-
 4. **Ręczne tworzenie instancji → DI** — kontrolery używały `new LikeRepository(...)` zamiast wstrzykiwania zależności. Przejście na constructor injection + binding interfejsu w `services.yaml`.
-
 5. **Like endpoint: GET → POST + CSRF** — akcja zmieniająca stan przez GET naruszała semantykę HTTP i była podatna na CSRF.
-
 6. **Atomowe operacje like** — `createLike()` i `updatePhotoCounter()` owinięte w `wrapInTransaction()` (wcześniej osobne `flush()` mogły zostawić niespójny stan).
-
 7. **Poprawki typów** — nullable mismatch w `Photo::setUser()`, brakujący `Like::getId()`, `User::removePhoto()` próbujący ustawić null na non-nullable FK, martwa konfiguracja w `services_test.yaml`.
-
 8. **N+1 zapytań** — dodano `findLikedPhotoIds()` pobierające wszystkie polubienia jednym zapytaniem zamiast osobnego dla każdego zdjęcia.
-
 9. **Symfony Security** — zastąpiono ręczne sprawdzanie sesji (`$session->get('user_id')`) pełną implementacją Symfony Security: `User` implementuje `UserInterface`, custom `TokenAuthenticator` z `SelfValidatingPassport`, `$this->getUser()` i `#[IsGranted]` w kontrolerach.
-
 10. **PHPStan level 8** — dodano statyczną analizę kodu z rozszerzeniami dla Symfony i Doctrine. Wszystkie błędy naprawione.
-
 11. **Walidacja encji** — dodano Symfony Validator constraints (`NotBlank`, `Email`, `Url`, `Length`, `Positive`) do `User`, `Photo` i `AuthToken`.
-
 12. **Unique constraint na likes** — dodano `UNIQUE(user_id, photo_id)` zapobiegający duplikatom polubień na poziomie bazy danych.
-
 13. **Upgrade PHP 8.1 → 8.3** — umożliwia użycie `#[\Override]`, enum typów i nowszych funkcji języka.
-
 14. **UserRole enum** — wyekstrahowano magic string `'ROLE_USER'` do enuma `UserRole`.
-
 15. **Jawne attribute mapping Doctrine** — usunięto `doctrine/annotations` (deprecated), ustawiono `type: attribute` w konfiguracji.
-
 16. **Wygasanie tokenów** — dodano kolumnę `expires_at` do `AuthToken` z konfigurowalnym TTL (`auth_token_ttl` w `services.yaml`). Authenticator sprawdza wygaśnięcie tokenu.
-
 17. **DoctrineFixturesBundle** — zastąpiono custom `app:seed` command standardowymi fixtures (`UserFixtures`, `PhotoFixtures`) z obsługą zależności między nimi.
-
 18. **Generowanie tokenu w encji** — `AuthToken` generuje token automatycznie w konstruktorze, kolumna ograniczona do 64 znaków (32 losowe bajty = 64 hex).
-
 19. **entrypoint.sh** — zmieniono `composer update` na `composer install` (respektuje lock file).
 
 ## Zadanie 2 — Import zdjęć z PhoenixApi
