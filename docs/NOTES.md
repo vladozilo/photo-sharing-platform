@@ -53,3 +53,9 @@
 - **ProfileController** — rozszerzony o akcje zapisu tokenu i importu zdjęć (POST + CSRF).
 - **Profil** — formularz do wpisania tokenu Phoenix API + przycisk importu (widoczny po zapisaniu tokenu).
 - **User** — nowa kolumna `phoenix_api_token`.
+
+## Zadanie 3 — Filtrowanie zdjęć
+
+- **PhotoFilterDto** — readonly DTO z `#[MapQueryString]` w kontrolerze — Symfony automatycznie mapuje query parametry na DTO, bez ręcznego parsowania.
+- **PhotoRepository** — dynamiczne budowanie zapytania na podstawie filtra. Prefix LIKE dla location, camera, username; full LIKE dla description; zakres dat dla `taken_at`.
+- Pole `taken_at` z zadania zaimplementowane jako `taken_from`/`taken_to` (zakres dat) — filtrowanie po dokładnej dacie+godzinie byłoby niepraktyczne dla użytkownika.

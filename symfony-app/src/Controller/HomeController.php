@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
+use App\Dto\PhotoFilterDto;
 use App\Entity\User;
 use App\Likes\LikeRepositoryInterface;
 use App\Repository\PhotoRepository;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Attribute\MapQueryString;
 use Symfony\Component\Routing\Attribute\Route;
 
 class HomeController extends AbstractController
@@ -19,9 +21,9 @@ class HomeController extends AbstractController
     ) {}
 
     #[Route('/', name: 'home')]
-    public function index(): Response
+    public function index(#[MapQueryString] ?PhotoFilterDto $filter = null): Response
     {
-        $photos = $this->photoRepository->findAllWithUsers();
+        $photos = $this->photoRepository->findAllWithUsers($filter);
 
         /** @var User|null $currentUser */
         $currentUser = $this->getUser();
@@ -40,6 +42,7 @@ class HomeController extends AbstractController
             'photos' => $photos,
             'currentUser' => $currentUser,
             'userLikes' => $userLikes,
+            'filter' => $filter,
         ]);
     }
 }
