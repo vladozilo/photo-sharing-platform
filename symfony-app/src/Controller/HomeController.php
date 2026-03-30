@@ -5,42 +5,33 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use App\Entity\User;
-use App\Likes\LikeRepository;
+use App\Likes\LikeRepositoryInterface;
 use App\Repository\PhotoRepository;
-use Doctrine\ORM\EntityManagerInterface;
-use Doctrine\Persistence\ManagerRegistry;
+use App\Repository\UserRepository;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
-use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\Routing\Annotation\Route;
+use Symfony\Component\Routing\Attribute\Route;
 
 class HomeController extends AbstractController
 {
-    /**
-     * @Route("/", name="home")
-     * @return JsonResponse
-     */
-    public function index(Request $request, EntityManagerInterface $em, ManagerRegistry $managerRegistry): Response
+    public function __construct(
+        private readonly PhotoRepository $photoRepository,
+        private readonly LikeRepositoryInterface $likeRepository,
+        private readonly UserRepository $userRepository,
+    ) {}
+
+    #[Route('/', name: 'home')]
+    public function index(Request $request): Response
     {
-        $photoRepository = new PhotoRepository($managerRegistry);
-        $likeRepository = new LikeRepository($managerRegistry);
+        $photos = $this->photoRepository->findAllWithUsers();
 
-        $photos = $photoRepository->findAllWithUsers();
-
-        $session = $request->getSession();
-        $userId = $session->get('user_id');
-        $currentUser = null;
+        $currentUser = $this->getCurrentUser($request);
         $userLikes = [];
 
-        if ($userId) {
-            $currentUser = $em->getRepository(User::class)->find($userId);
-
-            if ($currentUser) {
-                foreach ($photos as $photo) {
-                    $likeRepository->setUser($currentUser);
-                    $userLikes[$photo->getId()] = $likeRepository->hasUserLikedPhoto($photo);
-                }
+        if ($currentUser) {
+            foreach ($photos as $photo) {
+                $userLikes[$photo->getId()] = $this->likeRepository->hasUserLikedPhoto($currentUser, $photo);
             }
         }
 
@@ -49,5 +40,16 @@ class HomeController extends AbstractController
             'currentUser' => $currentUser,
             'userLikes' => $userLikes,
         ]);
+    }
+
+    private function getCurrentUser(Request $request): ?User
+    {
+        $userId = $request->getSession()->get('user_id');
+
+        if (!$userId) {
+            return null;
+        }
+
+        return $this->userRepository->find($userId);
     }
 }
