@@ -63,6 +63,14 @@ class HomeControllerTest extends WebTestCase
         $this->assertSame('Canon', $input->attr('value'));
     }
 
+    public function testFilterByDateRange(): void
+    {
+        $this->client->request('GET', '/', ['taken_from' => '2024-06-01']);
+
+        $this->assertResponseIsSuccessful();
+        $this->assertSelectorCount(1, '.photo-card');
+    }
+
     private function loadTestData(): void
     {
         $user = new User();
@@ -75,12 +83,14 @@ class HomeControllerTest extends WebTestCase
         $photo1->setImageUrl('https://example.com/1.jpg')
             ->setLocation('Alaska')
             ->setCamera('Nikon D6')
+            ->setTakenAt(new \DateTimeImmutable('2024-09-05'))
             ->setUser($user);
 
         $photo2 = new Photo();
         $photo2->setImageUrl('https://example.com/2.jpg')
             ->setLocation('Iceland')
             ->setCamera('Canon EOS R5')
+            ->setTakenAt(new \DateTimeImmutable('2024-01-15'))
             ->setUser($user);
 
         $this->em->persist($photo1);
