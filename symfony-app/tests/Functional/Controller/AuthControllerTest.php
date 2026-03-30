@@ -6,7 +6,6 @@ namespace App\Tests\Functional\Controller;
 
 use App\Entity\AuthToken;
 use App\Entity\User;
-use App\Repository\AuthTokenRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
@@ -50,7 +49,7 @@ class AuthControllerTest extends WebTestCase
     public function testLoginWithExpiredToken(): void
     {
         [$user, $authToken] = $this->createUserWithToken('expired_user');
-        $authToken->setExpiresAt(new \DateTime('-1 hour'));
+        $authToken->setExpiresAt(new \DateTimeImmutable('-1 hour'));
         $this->em->flush();
 
         $this->client->request('GET', '/auth/' . $user->getUsername() . '/' . $authToken->getToken());

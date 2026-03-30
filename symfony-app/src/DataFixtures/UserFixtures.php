@@ -12,7 +12,7 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 class UserFixtures extends Fixture
 {
-    public const array USERS = [
+    private const array USERS = [
         [
             'username' => 'nature_lover',
             'email' => 'nature@example.com',

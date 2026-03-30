@@ -28,17 +28,17 @@ class AuthToken
 
     #[ORM\Column(type: 'datetime')]
     #[Assert\NotNull]
-    private \DateTimeInterface $createdAt;
+    private \DateTimeImmutable $createdAt;
 
-    #[ORM\Column(type: 'datetime')]
+    #[ORM\Column(type: Types::DATETIME_IMMUTABLE)]
     #[Assert\NotNull]
-    private \DateTimeInterface $expiresAt;
+    private \DateTimeImmutable $expiresAt;
 
     public function __construct(string $ttl = '24 hours')
     {
         $this->token = bin2hex(random_bytes(32));
-        $this->createdAt = new \DateTime();
-        $this->expiresAt = new \DateTime('+' . $ttl);
+        $this->createdAt = new \DateTimeImmutable();
+        $this->expiresAt = new \DateTimeImmutable('+' . $ttl);
     }
 
     public function isExpired(): bool
@@ -73,25 +73,19 @@ class AuthToken
         return $this;
     }
 
-    public function getExpiresAt(): \DateTimeInterface
+    public function getExpiresAt(): \DateTimeImmutable
     {
         return $this->expiresAt;
     }
 
-    public function setExpiresAt(\DateTimeInterface $expiresAt): self
+    public function setExpiresAt(\DateTimeImmutable $expiresAt): self
     {
         $this->expiresAt = $expiresAt;
         return $this;
     }
 
-    public function getCreatedAt(): \DateTimeInterface
+    public function getCreatedAt(): \DateTimeImmutable
     {
         return $this->createdAt;
-    }
-
-    public function setCreatedAt(\DateTimeInterface $createdAt): self
-    {
-        $this->createdAt = $createdAt;
-        return $this;
     }
 }
