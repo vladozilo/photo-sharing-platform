@@ -41,3 +41,15 @@
 18. **Generowanie tokenu w encji** — `AuthToken` generuje token automatycznie w konstruktorze, kolumna ograniczona do 64 znaków (32 losowe bajty = 64 hex).
 
 19. **entrypoint.sh** — zmieniono `composer update` na `composer install` (respektuje lock file).
+
+## Zadanie 2 — Import zdjęć z PhoenixApi
+
+### Implementacja
+
+- **PhoenixApiClient** (`src/Service/`) — scoped HTTP client skonfigurowany w `framework.yaml` z `base_uri` z env. Zwraca typowane DTO zamiast surowych tablic, deserializacja przez Symfony Serializer.
+- **PhoenixApiException** (`src/Exception/`) — dedykowane wyjątki ze statycznymi fabrykami (`invalidToken()`, `unexpectedResponse()`, `connectionFailed()`).
+- **DTO** (`src/Dto/`) — `PhoenixPhotoDto` i `PhoenixPhotosResponseDto` jako readonly klasy. `#[SerializedName]` mapuje `photo_url` → `photoUrl`.
+- **PhotoImportService** (`src/Service/`) — orkiestruje pobranie zdjęć z API i zapisanie ich jako zdjęcia użytkownika w bazie.
+- **ProfileController** — rozszerzony o akcje zapisu tokenu i importu zdjęć (POST + CSRF).
+- **Profil** — formularz do wpisania tokenu Phoenix API + przycisk importu (widoczny po zapisaniu tokenu).
+- **User** — nowa kolumna `phoenix_api_token`.
