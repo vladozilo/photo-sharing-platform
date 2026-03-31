@@ -10,8 +10,21 @@ services:
         resource: '../src/'
         exclude:
             - '../src/Kernel.php'
+            - '../src/Command/ShowLoginUrlsCommand.php'
             - '../src/Dto/'
             - '../src/Entity/'
             - '../src/Enum/'
             - '../src/Exception/'
     App\Service\PhotoProviderInterface: '@App\Service\PhoenixApiClient'
+
+when@dev:
+    services:
+        App\Command\ShowLoginUrlsCommand:
+            autowire: true
+            autoconfigure: true
+
+when@test:
+    services:
+        App\Command\ShowLoginUrlsCommand:
+            autowire: true
+            autoconfigure: true

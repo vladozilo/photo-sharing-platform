@@ -79,10 +79,10 @@ docker compose restart phoenix
 
 ## Logowanie (Symfony App)
 
-Aplikacja używa autoryzacji tokenowej przez URL. Po załadowaniu fixtures, tokeny są wyświetlane w konsoli. Przykład:
+Aplikacja używa autoryzacji tokenowej przez URL. Po załadowaniu fixtures, wyświetl adresy logowania:
 
-```
-http://localhost:8000/auth/{username}/{token}
+```bash
+docker compose exec symfony php bin/console app:login-urls
 ```
 
 Tokeny wygasają po 24 godzinach (konfigurowalne w `services.yaml`).
